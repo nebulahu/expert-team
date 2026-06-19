@@ -12,7 +12,7 @@ Portable multi-agent collaboration rules for Codex, Claude Code, and OpenCode. T
 
 ## Install or use
 
-Keep the whole `expert-team-mode/` directory together. Copy the relevant platform entry into that host's project/skill instruction location, preserving its relative path to `core/`:
+The repository root is the Agent Pack. Keep `adapters/` and `core/` together when copying the relevant platform entry into a host's project/skill instruction location, preserving its relative path to `core/`:
 
 | Host | Entry |
 |---|---|
@@ -26,7 +26,7 @@ When writes are allowed, records live in the target project's `.expert-team/` di
 
 ## Validation
 
-Run from this directory:
+Run from the repository root:
 
 ```powershell
 python scripts/validate_pack.py .
