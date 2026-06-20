@@ -20,6 +20,12 @@ The repository root is the Agent Pack. Keep `adapters/` and `core/` together whe
 | Claude Code | `adapters/claude-code/CLAUDE.md` |
 | OpenCode | `adapters/opencode/AGENTS.md` |
 
+### Native Codex agents
+
+For Codex, the project includes native role definitions under `.codex/agents/` and shared agent limits in `.codex/config.toml`. Codex can discover these TOML files as project-scoped custom agents; use `team-lead` to orchestrate `product-manager`, `designer`, `frontend-engineer`, `backend-engineer`, `qa-engineer`, `code-reviewer`, and `red-team-reviewer`.
+
+The TOML files register Codex roles. The role behavior, artifacts, independent-review isolation, and quality gates remain in `core/`, so the same collaboration standard applies on other hosts.
+
 Start with: “Use Expert Team Mode to <request>.” The Team Lead decides whether the request needs multiple roles, presents the task graph, and waits for approval before dispatching specialists.
 
 When writes are allowed, records live in the target project's `.expert-team/` directory. Do not commit secrets, production data, tokens, or real customer records there.

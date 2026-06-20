@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import sys
+import tomllib
 
 
 REQUIRED_FILES = (
@@ -22,6 +23,19 @@ REQUIRED_FILES = (
     "adapters/opencode/AGENTS.md",
     "examples/order-filter-task.md",
 )
+
+REQUIRED_AGENT_FILES = (
+    ".codex/agents/team-lead.toml",
+    ".codex/agents/product-manager.toml",
+    ".codex/agents/designer.toml",
+    ".codex/agents/frontend-engineer.toml",
+    ".codex/agents/backend-engineer.toml",
+    ".codex/agents/qa-engineer.toml",
+    ".codex/agents/code-reviewer.toml",
+    ".codex/agents/red-team-reviewer.toml",
+)
+
+REQUIRED_AGENT_KEYS = ("name", "description", "developer_instructions")
 
 ADAPTERS = (
     "adapters/codex/SKILL.md",
@@ -76,6 +90,30 @@ def main(root: Path) -> int:
         except (UnicodeDecodeError, ValueError) as error:
             failures.append(f"encoding: {relative_path}: {error}")
 
+    config_path = root / ".codex/config.toml"
+    if not config_path.is_file():
+        failures.append("missing: .codex/config.toml")
+    else:
+        try:
+            config = tomllib.loads(read_utf8_without_bom(config_path))
+            if not isinstance(config.get("agents"), dict):
+                failures.append("config missing [agents] table")
+        except (tomllib.TOMLDecodeError, UnicodeDecodeError, ValueError) as error:
+            failures.append(f"invalid config TOML: {error}")
+
+    for relative_path in REQUIRED_AGENT_FILES:
+        path = root / relative_path
+        if not path.is_file():
+            failures.append(f"missing: {relative_path}")
+            continue
+        try:
+            agent = tomllib.loads(read_utf8_without_bom(path))
+            missing_keys = [key for key in REQUIRED_AGENT_KEYS if not agent.get(key)]
+            if missing_keys:
+                failures.append(f"agent missing keys: {relative_path}: {', '.join(missing_keys)}")
+        except (tomllib.TOMLDecodeError, UnicodeDecodeError, ValueError) as error:
+            failures.append(f"invalid agent TOML: {relative_path}: {error}")
+
     for relative_path in ADAPTERS:
         path = root / relative_path
         if path.is_file() and "core/" not in read_utf8_without_bom(path):
@@ -92,7 +130,7 @@ def main(root: Path) -> int:
         print("FAIL")
         print("\n".join(failures))
         return 1
-    print(f"PASS: {len(REQUIRED_FILES)} required files validated")
+    print(f"PASS: {len(REQUIRED_FILES)} pack files and {len(REQUIRED_AGENT_FILES)} Codex agents validated")
     return 0
 
 
